@@ -1,0 +1,31 @@
+import { Navigate } from "@tanstack/react-router";
+import { useAuth, type AppRole } from "./auth-context";
+import type { ReactNode } from "react";
+
+export function RequireAuth({
+  children,
+  role,
+  redirectTo = "/login",
+}: {
+  children: ReactNode;
+  role?: AppRole | AppRole[];
+  redirectTo?: string;
+}) {
+  const { user, loading, role: userRole } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-10 h-10 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+      </div>
+    );
+  }
+  if (!user) return <Navigate to={redirectTo} />;
+  if (role) {
+    const allowed = Array.isArray(role) ? role : [role];
+    if (!userRole || !allowed.includes(userRole)) {
+      const dest = userRole === "admin" ? "/admin/dashboard" : userRole === "worker" ? "/worker/dashboard" : "/dashboard";
+      return <Navigate to={dest} />;
+    }
+  }
+  return <>{children}</>;
+}
