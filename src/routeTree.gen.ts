@@ -9,9 +9,83 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ScheduleRouteImport } from './routes/schedule'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ReportRouteImport } from './routes/report'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as MyReportsRouteImport } from './routes/my-reports'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as LeaderboardRouteImport } from './routes/leaderboard'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as EcoTipsRouteImport } from './routes/eco-tips'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WorkerDashboardRouteImport } from './routes/worker.dashboard'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminLiveMapRouteImport } from './routes/admin.live-map'
+import { Route as AdminFleetRouteImport } from './routes/admin.fleet'
+import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
+import { Route as AdminCrewRouteImport } from './routes/admin.crew'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 
+const ScheduleRoute = ScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportRoute = ReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyReportsRoute = MyReportsRouteImport.update({
+  id: '/my-reports',
+  path: '/my-reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaderboardRoute = LeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EcoTipsRoute = EcoTipsRouteImport.update({
+  id: '/eco-tips',
+  path: '/eco-tips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin-login',
+  path: '/admin-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -22,35 +96,292 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkerDashboardRoute = WorkerDashboardRouteImport.update({
+  id: '/worker/dashboard',
+  path: '/worker/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/admin/settings',
+  path: '/admin/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/admin/reports',
+  path: '/admin/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLiveMapRoute = AdminLiveMapRouteImport.update({
+  id: '/admin/live-map',
+  path: '/admin/live-map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminFleetRoute = AdminFleetRouteImport.update({
+  id: '/admin/fleet',
+  path: '/admin/fleet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/admin/dashboard',
+  path: '/admin/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCrewRoute = AdminCrewRouteImport.update({
+  id: '/admin/crew',
+  path: '/admin/crew',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/admin/analytics',
+  path: '/admin/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin-login': typeof AdminLoginRoute
+  '/dashboard': typeof DashboardRoute
+  '/eco-tips': typeof EcoTipsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/leaderboard': typeof LeaderboardRoute
+  '/login': typeof LoginRoute
+  '/my-reports': typeof MyReportsRoute
+  '/register': typeof RegisterRoute
+  '/report': typeof ReportRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/schedule': typeof ScheduleRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/crew': typeof AdminCrewRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/fleet': typeof AdminFleetRoute
+  '/admin/live-map': typeof AdminLiveMapRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/worker/dashboard': typeof WorkerDashboardRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin-login': typeof AdminLoginRoute
+  '/dashboard': typeof DashboardRoute
+  '/eco-tips': typeof EcoTipsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/leaderboard': typeof LeaderboardRoute
+  '/login': typeof LoginRoute
+  '/my-reports': typeof MyReportsRoute
+  '/register': typeof RegisterRoute
+  '/report': typeof ReportRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/schedule': typeof ScheduleRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/crew': typeof AdminCrewRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/fleet': typeof AdminFleetRoute
+  '/admin/live-map': typeof AdminLiveMapRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/worker/dashboard': typeof WorkerDashboardRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin-login': typeof AdminLoginRoute
+  '/dashboard': typeof DashboardRoute
+  '/eco-tips': typeof EcoTipsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/leaderboard': typeof LeaderboardRoute
+  '/login': typeof LoginRoute
+  '/my-reports': typeof MyReportsRoute
+  '/register': typeof RegisterRoute
+  '/report': typeof ReportRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/schedule': typeof ScheduleRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/crew': typeof AdminCrewRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/fleet': typeof AdminFleetRoute
+  '/admin/live-map': typeof AdminLiveMapRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/worker/dashboard': typeof WorkerDashboardRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/admin-login'
+    | '/dashboard'
+    | '/eco-tips'
+    | '/forgot-password'
+    | '/leaderboard'
+    | '/login'
+    | '/my-reports'
+    | '/register'
+    | '/report'
+    | '/reset-password'
+    | '/schedule'
+    | '/admin/analytics'
+    | '/admin/crew'
+    | '/admin/dashboard'
+    | '/admin/fleet'
+    | '/admin/live-map'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/worker/dashboard'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about'
-  id: '__root__' | '/' | '/about'
+  to:
+    | '/'
+    | '/about'
+    | '/admin-login'
+    | '/dashboard'
+    | '/eco-tips'
+    | '/forgot-password'
+    | '/leaderboard'
+    | '/login'
+    | '/my-reports'
+    | '/register'
+    | '/report'
+    | '/reset-password'
+    | '/schedule'
+    | '/admin/analytics'
+    | '/admin/crew'
+    | '/admin/dashboard'
+    | '/admin/fleet'
+    | '/admin/live-map'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/worker/dashboard'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/admin-login'
+    | '/dashboard'
+    | '/eco-tips'
+    | '/forgot-password'
+    | '/leaderboard'
+    | '/login'
+    | '/my-reports'
+    | '/register'
+    | '/report'
+    | '/reset-password'
+    | '/schedule'
+    | '/admin/analytics'
+    | '/admin/crew'
+    | '/admin/dashboard'
+    | '/admin/fleet'
+    | '/admin/live-map'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/worker/dashboard'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  DashboardRoute: typeof DashboardRoute
+  EcoTipsRoute: typeof EcoTipsRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LeaderboardRoute: typeof LeaderboardRoute
+  LoginRoute: typeof LoginRoute
+  MyReportsRoute: typeof MyReportsRoute
+  RegisterRoute: typeof RegisterRoute
+  ReportRoute: typeof ReportRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  ScheduleRoute: typeof ScheduleRoute
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminCrewRoute: typeof AdminCrewRoute
+  AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminFleetRoute: typeof AdminFleetRoute
+  AdminLiveMapRoute: typeof AdminLiveMapRoute
+  AdminReportsRoute: typeof AdminReportsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  WorkerDashboardRoute: typeof WorkerDashboardRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/schedule': {
+      id: '/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/report': {
+      id: '/report'
+      path: '/report'
+      fullPath: '/report'
+      preLoaderRoute: typeof ReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-reports': {
+      id: '/my-reports'
+      path: '/my-reports'
+      fullPath: '/my-reports'
+      preLoaderRoute: typeof MyReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leaderboard': {
+      id: '/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof LeaderboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/eco-tips': {
+      id: '/eco-tips'
+      path: '/eco-tips'
+      fullPath: '/eco-tips'
+      preLoaderRoute: typeof EcoTipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-login': {
+      id: '/admin-login'
+      path: '/admin-login'
+      fullPath: '/admin-login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/about': {
       id: '/about'
       path: '/about'
@@ -65,12 +396,87 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/worker/dashboard': {
+      id: '/worker/dashboard'
+      path: '/worker/dashboard'
+      fullPath: '/worker/dashboard'
+      preLoaderRoute: typeof WorkerDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/admin/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/admin/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/live-map': {
+      id: '/admin/live-map'
+      path: '/admin/live-map'
+      fullPath: '/admin/live-map'
+      preLoaderRoute: typeof AdminLiveMapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/fleet': {
+      id: '/admin/fleet'
+      path: '/admin/fleet'
+      fullPath: '/admin/fleet'
+      preLoaderRoute: typeof AdminFleetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/dashboard': {
+      id: '/admin/dashboard'
+      path: '/admin/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/crew': {
+      id: '/admin/crew'
+      path: '/admin/crew'
+      fullPath: '/admin/crew'
+      preLoaderRoute: typeof AdminCrewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/admin/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  DashboardRoute: DashboardRoute,
+  EcoTipsRoute: EcoTipsRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  LeaderboardRoute: LeaderboardRoute,
+  LoginRoute: LoginRoute,
+  MyReportsRoute: MyReportsRoute,
+  RegisterRoute: RegisterRoute,
+  ReportRoute: ReportRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  ScheduleRoute: ScheduleRoute,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminCrewRoute: AdminCrewRoute,
+  AdminDashboardRoute: AdminDashboardRoute,
+  AdminFleetRoute: AdminFleetRoute,
+  AdminLiveMapRoute: AdminLiveMapRoute,
+  AdminReportsRoute: AdminReportsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  WorkerDashboardRoute: WorkerDashboardRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
