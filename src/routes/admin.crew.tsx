@@ -57,6 +57,12 @@ function CrewAdminPage() {
   const assignFn = useServerFn(assignWorkerToCrew);
   const removeFn = useServerFn(removeWorkerFromCrew);
 
+  const authHeaders = async (): Promise<Record<string, string>> => {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
+
   // New worker form
   const [wName, setWName] = useState("");
   const [wEmail, setWEmail] = useState("");
@@ -109,7 +115,7 @@ function CrewAdminPage() {
     e.preventDefault();
     if (!cName.trim()) return;
     setSubmittingC(true);
-    const res = await createCrewFn({ data: { name: cName.trim(), zone: cZone.trim() || null } });
+    const res = await createCrewFn({ data: { name: cName.trim(), zone: cZone.trim() || null }, headers: await authHeaders() });
     setSubmittingC(false);
     if (!res.ok) {
       toast.error(res.error);
@@ -133,6 +139,7 @@ function CrewAdminPage() {
         zone: wZone.trim() || null,
         crew_id: wCrew === "none" ? null : wCrew,
       },
+      headers: await authHeaders(),
     });
     setSubmittingW(false);
     if (!res.ok) {
@@ -152,13 +159,13 @@ function CrewAdminPage() {
   const handleAssign = async (worker: WorkerRow, newCrewId: string) => {
     if (newCrewId === "none") {
       if (!worker.crew_id) return;
-      const res = await removeFn({ data: { user_id: worker.id, crew_id: worker.crew_id } });
+      const res = await removeFn({ data: { user_id: worker.id, crew_id: worker.crew_id }, headers: await authHeaders() });
       if (!res.ok) return toast.error(res.error);
       toast.success("Worker removed from crew");
       void loadAll();
       return;
     }
-    const res = await assignFn({ data: { user_id: worker.id, crew_id: newCrewId } });
+    const res = await assignFn({ data: { user_id: worker.id, crew_id: newCrewId }, headers: await authHeaders() });
     if (!res.ok) return toast.error(res.error);
     toast.success("Crew assigned");
     void loadAll();
