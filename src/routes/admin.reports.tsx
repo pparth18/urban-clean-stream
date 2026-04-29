@@ -1,16 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { RequireAuth } from "@/lib/guards";
-import { Button } from "@/components/ui/button";
+import { AppShell } from "@/components/app/AppShell";
 
 export const Route = createFileRoute("/admin/reports")({
-  head: () => ({ meta: [{ title: "Admin reports — CleanCity AI" }] }),
+  head: () => ({ meta: [{ title: "Reports — CleanCity AI" }] }),
   component: () => (
     <RequireAuth role="admin" redirectTo="/admin-login">
-      <div className="min-h-screen container mx-auto px-4 py-12 max-w-5xl">
-        <h1 className="font-display text-3xl font-bold capitalize">Admin · reports</h1>
-        <p className="text-muted-foreground mt-3">Admin section under construction.</p>
-        <Button asChild className="mt-6" variant="outline"><Link to="/admin/dashboard">Admin home</Link></Button>
-      </div>
+      <AppShell role="admin" title="Reports" description="Review and assign citizen reports.">
+        <p className="text-muted-foreground text-sm">Admin section under construction.</p>
+      </AppShell>
     </RequireAuth>
   ),
 });
