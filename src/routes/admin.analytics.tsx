@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -22,6 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminAnalytics } from "@/server/analytics";
 import { toast } from "sonner";
+import { AppShell } from "@/components/app/AppShell";
 
 export const Route = createFileRoute("/admin/analytics")({
   head: () => ({ meta: [{ title: "Admin analytics — CleanCity AI" }] }),
@@ -88,22 +89,16 @@ function AnalyticsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen container mx-auto px-4 py-10 max-w-7xl">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="font-display text-3xl font-bold">Analytics</h1>
-          <p className="text-muted-foreground mt-1">Last 30 days · live data</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={load} disabled={loading}>
-            {loading ? "Loading…" : "Refresh"}
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/admin/dashboard">Admin home</Link>
-          </Button>
-        </div>
-      </div>
-
+    <AppShell
+      role="admin"
+      title="Analytics"
+      description="Last 30 days · live data"
+      actions={
+        <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+          {loading ? "Loading…" : "Refresh"}
+        </Button>
+      }
+    >
       {loading && !data ? (
         <div className="flex items-center justify-center py-24">
           <div className="w-10 h-10 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
@@ -264,6 +259,6 @@ function AnalyticsPage() {
           </div>
         </div>
       )}
-    </div>
+    </AppShell>
   );
 }
