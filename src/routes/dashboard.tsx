@@ -1,10 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { RequireAuth } from "@/lib/guards";
 import { useAuth } from "@/lib/auth-context";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Logo } from "@/components/site/Logo";
-import { Camera, ListChecks, Trophy, Sparkles, Calendar, LogOut } from "lucide-react";
+import { AppShell } from "@/components/app/AppShell";
+import { Camera, ListChecks, Trophy, Sparkles, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — CleanCity AI" }] }),
@@ -16,17 +15,10 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function Dashboard() {
-  const { profile, signOut } = useAuth();
+  const { profile } = useAuth();
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <Logo />
-          <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="w-4 h-4 mr-2" />Sign out</Button>
-        </div>
-      </header>
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="bg-[image:var(--gradient-hero)] rounded-2xl p-6 text-primary-foreground shadow-[var(--shadow-soft)]">
+    <AppShell role="citizen">
+      <div className="bg-[image:var(--gradient-hero)] rounded-2xl p-6 text-primary-foreground shadow-[var(--shadow-soft)]">
           <p className="text-sm opacity-90">Welcome back</p>
           <h1 className="font-display text-3xl font-bold mt-1">{profile?.name || "Citizen"}</h1>
           <div className="mt-4 flex gap-6">
@@ -56,7 +48,6 @@ function Dashboard() {
             </Link>
           ))}
         </div>
-      </main>
-    </div>
+    </AppShell>
   );
 }
