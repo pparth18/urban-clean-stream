@@ -1,16 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { RequireAuth } from "@/lib/guards";
-import { Button } from "@/components/ui/button";
+import { AppShell } from "@/components/app/AppShell";
 
 export const Route = createFileRoute("/schedule")({
-  head: () => ({ meta: [{ title: "schedule — CleanCity AI" }] }),
+  head: () => ({ meta: [{ title: "Pickup schedule — CleanCity AI" }] }),
   component: () => (
-    <RequireAuth>
-      <div className="min-h-screen container mx-auto px-4 py-12 max-w-3xl">
-        <h1 className="font-display text-3xl font-bold capitalize">schedule</h1>
-        <p className="text-muted-foreground mt-3">This section is being built. Check back shortly.</p>
-        <Button asChild className="mt-6"><Link to="/dashboard">Back to dashboard</Link></Button>
-      </div>
+    <RequireAuth role="citizen">
+      <AppShell role="citizen" title="Pickup schedule" description="Local waste collection days for your zone.">
+        <p className="text-muted-foreground text-sm">This section is being built. Check back shortly.</p>
+      </AppShell>
     </RequireAuth>
   ),
 });
