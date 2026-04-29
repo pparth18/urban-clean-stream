@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { RequireAuth } from "@/lib/guards";
@@ -16,6 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { AppShell } from "@/components/app/AppShell";
 import {
   createWorkerAccount,
   createCrew,
@@ -172,17 +173,7 @@ function CrewAdminPage() {
   };
 
   return (
-    <div className="min-h-screen container mx-auto px-4 py-10 max-w-6xl">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="font-display text-3xl font-bold">Crew management</h1>
-          <p className="text-muted-foreground mt-1">Create crews, add field workers, and assign them.</p>
-        </div>
-        <Button asChild variant="outline">
-          <Link to="/admin/dashboard">Admin home</Link>
-        </Button>
-      </div>
-
+    <AppShell role="admin" title="Crew management" description="Create crews, add field workers, and assign them.">
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -314,6 +305,6 @@ function CrewAdminPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </AppShell>
   );
 }
