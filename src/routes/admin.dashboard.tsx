@@ -14,6 +14,7 @@ export const Route = createFileRoute("/admin/dashboard")({
             { to: "/admin/reports", title: "Reports", desc: "Review and assign citizen reports" },
             { to: "/admin/live-map", title: "Live map", desc: "Real-time crew & report tracking" },
             { to: "/admin/crew", title: "Crew management", desc: "Create workers and assign crews" },
+            { to: "/admin/users", title: "User roles", desc: "Grant or revoke citizen, worker, admin" },
             { to: "/admin/fleet", title: "Fleet", desc: "Vehicles and dispatch" },
             { to: "/admin/analytics", title: "Analytics", desc: "Trends and SLA metrics" },
             { to: "/admin/settings", title: "Settings", desc: "Zones, schedule and config" },
