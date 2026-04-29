@@ -132,3 +132,128 @@ export const createCrew = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, error: error.message };
     return { ok: true as const, crewId: row.id };
   });
+
+const RoleMutationInput = z.object({
+  user_id: z.string().uuid(),
+  role: RoleEnum,
+});
+
+/** Grant a role to a user. Idempotent — existing roles are preserved. */
+export const grantUserRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => RoleMutationInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    // Check if already present
+    const { data: existing } = await supabaseAdmin
+      .from("user_roles")
+      .select("id")
+      .eq("user_id", data.user_id)
+      .eq("role", data.role)
+      .maybeSingle();
+    if (existing) return { ok: true as const, alreadyAssigned: true };
+
+    const { error } = await supabaseAdmin
+      .from("user_roles")
+      .insert({ user_id: data.user_id, role: data.role });
+    if (error) return { ok: false as const, error: error.message };
+
+    // Mirror the highest-priority role onto profiles for UI hints
+    await supabaseAdmin.from("profiles").update({ role: data.role }).eq("id", data.user_id);
+    return { ok: true as const };
+  });
+
+/**
+ * Remove a single role from a user.
+ * Safety rules to preserve access:
+ *  - Refuses to remove the last admin in the system.
+ *  - Refuses to remove a role if it would leave the user with zero roles.
+ */
+export const revokeUserRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => RoleMutationInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    // Load the user's current roles
+    const { data: roles, error: rolesErr } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.user_id);
+    if (rolesErr) return { ok: false as const, error: rolesErr.message };
+
+    const has = (roles ?? []).some((r) => r.role === data.role);
+    if (!has) return { ok: true as const, notAssigned: true };
+
+    if ((roles ?? []).length <= 1) {
+      return {
+        ok: false as const,
+        error: "Cannot remove the user's only role. Assign another role first.",
+      };
+    }
+
+    if (data.role === "admin") {
+      const { count, error: countErr } = await supabaseAdmin
+        .from("user_roles")
+        .select("user_id", { count: "exact", head: true })
+        .eq("role", "admin");
+      if (countErr) return { ok: false as const, error: countErr.message };
+      if ((count ?? 0) <= 1) {
+        return { ok: false as const, error: "Cannot remove the last admin." };
+      }
+    }
+
+    const { error } = await supabaseAdmin
+      .from("user_roles")
+      .delete()
+      .eq("user_id", data.user_id)
+      .eq("role", data.role);
+    if (error) return { ok: false as const, error: error.message };
+
+    // Update profile.role to a remaining role (admin > worker > citizen priority)
+    const remaining = (roles ?? []).filter((r) => r.role !== data.role).map((r) => r.role);
+    const priority = ["admin", "worker", "citizen"] as const;
+    const next = priority.find((p) => remaining.includes(p)) ?? "citizen";
+    await supabaseAdmin.from("profiles").update({ role: next }).eq("id", data.user_id);
+
+    return { ok: true as const };
+  });
+
+/** List all users with their profiles + roles, for admin UI. */
+export const listUsersWithRoles = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const [{ data: profiles, error: pErr }, { data: roleRows, error: rErr }] = await Promise.all([
+      supabaseAdmin
+        .from("profiles")
+        .select("id,name,email,zone,created_at")
+        .order("created_at", { ascending: false }),
+      supabaseAdmin.from("user_roles").select("user_id,role"),
+    ]);
+    if (pErr) return { ok: false as const, error: pErr.message };
+    if (rErr) return { ok: false as const, error: rErr.message };
+
+    const roleMap = new Map<string, string[]>();
+    (roleRows ?? []).forEach((r: any) => {
+      const list = roleMap.get(r.user_id) ?? [];
+      list.push(r.role);
+      roleMap.set(r.user_id, list);
+    });
+
+    const users = (profiles ?? []).map((p: any) => ({
+      id: p.id,
+      name: p.name,
+      email: p.email,
+      zone: p.zone,
+      created_at: p.created_at,
+      roles: roleMap.get(p.id) ?? [],
+    }));
+
+    return { ok: true as const, users };
+  });
