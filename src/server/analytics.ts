@@ -35,7 +35,7 @@ export const getAdminAnalytics = createServerFn({ method: "GET" })
 
     // KPIs
     const total = rows.length;
-    const open = rows.filter((r) => r.status !== "resolved" && r.status !== "rejected").length;
+    const open = rows.filter((r) => r.status !== "resolved").length;
     const resolved = rows.filter((r) => r.status === "resolved").length;
     const breached = rows.filter((r) => {
       if (!r.sla_deadline) return false;
@@ -43,7 +43,7 @@ export const getAdminAnalytics = createServerFn({ method: "GET" })
       if (r.status === "resolved" && r.resolved_at) {
         return new Date(r.resolved_at).getTime() > deadline;
       }
-      return r.status !== "resolved" && r.status !== "rejected" && deadline < now;
+      return r.status !== "resolved" && deadline < now;
     }).length;
 
     // Avg response time (hours) for resolved reports
