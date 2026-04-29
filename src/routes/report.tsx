@@ -12,7 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { classifyWaste } from "@/server/classify-waste";
 import { toast } from "sonner";
-import { ArrowLeft, Camera, Loader2, MapPin, Sparkles, Upload } from "lucide-react";
+import { Camera, Loader2, MapPin, Sparkles, Upload } from "lucide-react";
+import { AppShell } from "@/components/app/AppShell";
 
 const LocationPicker = lazy(() => import("@/components/map/LocationPicker"));
 
@@ -177,17 +178,8 @@ function ReportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card sticky top-0 z-10">
-        <div className="container mx-auto px-4 h-14 flex items-center gap-3">
-          <Button variant="ghost" size="icon" asChild>
-            <Link to="/dashboard"><ArrowLeft className="w-5 h-5" /></Link>
-          </Button>
-          <h1 className="font-display text-lg font-semibold">Report waste</h1>
-        </div>
-      </header>
-
-      <main className="container mx-auto px-4 py-6 max-w-2xl space-y-5">
+    <AppShell role="citizen" title="Report waste" description="Snap a photo, classify the waste, and pin a location.">
+      <div className="max-w-2xl space-y-5">
         {/* Step 1: Photo */}
         <Card>
           <CardContent className="p-5 space-y-4">
