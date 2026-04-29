@@ -23,6 +23,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WorkerDashboardRouteImport } from './routes/worker.dashboard'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminLiveMapRouteImport } from './routes/admin.live-map'
@@ -101,6 +102,11 @@ const WorkerDashboardRoute = WorkerDashboardRouteImport.update({
   path: '/worker/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/admin/users',
+  path: '/admin/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
   id: '/admin/settings',
   path: '/admin/settings',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/admin/live-map': typeof AdminLiveMapRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/worker/dashboard': typeof WorkerDashboardRoute
 }
 export interface FileRoutesByTo {
@@ -181,6 +188,7 @@ export interface FileRoutesByTo {
   '/admin/live-map': typeof AdminLiveMapRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/worker/dashboard': typeof WorkerDashboardRoute
 }
 export interface FileRoutesById {
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/admin/live-map': typeof AdminLiveMapRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/worker/dashboard': typeof WorkerDashboardRoute
 }
 export interface FileRouteTypes {
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/admin/live-map'
     | '/admin/reports'
     | '/admin/settings'
+    | '/admin/users'
     | '/worker/dashboard'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/admin/live-map'
     | '/admin/reports'
     | '/admin/settings'
+    | '/admin/users'
     | '/worker/dashboard'
   id:
     | '__root__'
@@ -276,6 +287,7 @@ export interface FileRouteTypes {
     | '/admin/live-map'
     | '/admin/reports'
     | '/admin/settings'
+    | '/admin/users'
     | '/worker/dashboard'
   fileRoutesById: FileRoutesById
 }
@@ -300,6 +312,7 @@ export interface RootRouteChildren {
   AdminLiveMapRoute: typeof AdminLiveMapRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
   WorkerDashboardRoute: typeof WorkerDashboardRoute
 }
 
@@ -403,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkerDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/admin/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/settings': {
       id: '/admin/settings'
       path: '/admin/settings'
@@ -476,6 +496,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLiveMapRoute: AdminLiveMapRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
+  AdminUsersRoute: AdminUsersRoute,
   WorkerDashboardRoute: WorkerDashboardRoute,
 }
 export const routeTree = rootRouteImport
