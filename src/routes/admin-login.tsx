@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { persistNormalizedSession } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/admin-login")({
   head: () => ({ meta: [{ title: "Admin sign in — CleanCity AI" }] }),
@@ -23,6 +24,7 @@ function AdminLogin() {
     setLoading(true);
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) { setLoading(false); toast.error(error.message); return; }
+    persistNormalizedSession(data.session);
     const uid = data.user?.id;
     const { data: roleRow } = await supabase.from("user_roles").select("role").eq("user_id", uid!).eq("role", "admin").maybeSingle();
     setLoading(false);
