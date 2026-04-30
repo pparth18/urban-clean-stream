@@ -34,10 +34,14 @@ export const Route = createRootRoute({
       { title: "CleanCity AI — Smart Waste Management for Greener Cities" },
       { name: "description", content: "Report waste, track pickups, and earn eco-points. CleanCity AI connects citizens, admins, and crews in real time." },
       { name: "author", content: "CleanCity AI" },
-      { property: "og:title", content: "CleanCity AI — Smart Waste Management" },
-      { property: "og:description", content: "Report waste, track pickups, and earn eco-points." },
+      { property: "og:title", content: "CleanCity AI — Smart Waste Management for Greener Cities" },
+      { property: "og:description", content: "Report waste, track pickups, and earn eco-points. CleanCity AI connects citizens, admins, and crews in real time." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "CleanCity AI — Smart Waste Management for Greener Cities" },
+      { name: "twitter:description", content: "Report waste, track pickups, and earn eco-points. CleanCity AI connects citizens, admins, and crews in real time." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/24ee55c5-718f-47a9-98b6-bc0ca75fc507/id-preview-13fdaeb0--a7bf5314-76ce-4c64-a86f-be6fb91bbd37.lovable.app-1777534346371.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/24ee55c5-718f-47a9-98b6-bc0ca75fc507/id-preview-13fdaeb0--a7bf5314-76ce-4c64-a86f-be6fb91bbd37.lovable.app-1777534346371.png" },
     ],
     links: [
       {
