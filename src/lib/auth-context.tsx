@@ -34,25 +34,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const loadProfile = async (uid: string) => {
-    const { data: profileData } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", uid)
-      .maybeSingle();
+    const [{ data: profileData }, { data: roleRows }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", uid),
+    ]);
 
-    const { data: roleRow } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", uid)
-      .order("role", { ascending: true })
-      .limit(1)
-      .maybeSingle();
+    // Pick highest-priority role: admin > worker > citizen
+    const roles = (roleRows ?? []).map((r) => r.role as AppRole);
+    const priority: AppRole[] = ["admin", "worker", "citizen"];
+    const bestRole = priority.find((p) => roles.includes(p));
 
     if (profileData) {
       setProfile({
         ...profileData,
-        role: (roleRow?.role as AppRole) ?? (profileData.role as AppRole),
+        role: (bestRole as AppRole) ?? (profileData.role as AppRole),
       } as AuthProfile);
+    } else if (bestRole) {
+      // Fallback minimal profile if profiles row hasn't been created yet
+      setProfile({
+        id: uid,
+        name: "",
+        email: "",
+        role: bestRole,
+        eco_points: 0,
+        reports_count: 0,
+        zone: null,
+        avatar_url: null,
+      });
     }
   };
 
@@ -72,11 +80,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     // Then check existing
-    supabase.auth.getSession().then(({ data: { session: existingSession } }) => {
+    supabase.auth.getSession().then(async ({ data: { session: existingSession } }) => {
       setSession(existingSession);
       setUser(existingSession?.user ?? null);
       if (existingSession?.user) {
-        void loadProfile(existingSession.user.id);
+        await loadProfile(existingSession.user.id);
       }
       setLoading(false);
     });
