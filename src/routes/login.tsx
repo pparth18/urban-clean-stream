@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { persistNormalizedSession } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Sign in — CleanCity AI" }] }),
@@ -27,12 +28,23 @@ function LoginPage() {
       toast.error(error.message);
       return;
     }
+    persistNormalizedSession(data.session);
     // Look up role to redirect
     const uid = data.user?.id;
     if (uid) {
-      const { data: roleRow } = await supabase.from("user_roles").select("role").eq("user_id", uid).limit(1).maybeSingle();
+      const { data: roleRow } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", uid)
+        .limit(1)
+        .maybeSingle();
       const role = roleRow?.role;
-      const dest = role === "admin" ? "/admin/dashboard" : role === "worker" ? "/worker/dashboard" : "/dashboard";
+      const dest =
+        role === "admin"
+          ? "/admin/dashboard"
+          : role === "worker"
+            ? "/worker/dashboard"
+            : "/dashboard";
       toast.success("Welcome back!");
       navigate({ to: dest });
     }
@@ -42,19 +54,42 @@ function LoginPage() {
     <AuthCard
       title="Welcome back"
       subtitle="Sign in to report waste and track your impact."
-      footer={<>Don't have an account? <Link to="/register" className="text-primary font-medium">Sign up</Link></>}
+      footer={
+        <>
+          Don't have an account?{" "}
+          <Link to="/register" className="text-primary font-medium">
+            Sign up
+          </Link>
+        </>
+      }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5" />
+          <Input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-1.5"
+          />
         </div>
         <div>
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <Link to="/forgot-password" className="text-xs text-primary">Forgot?</Link>
+            <Link to="/forgot-password" className="text-xs text-primary">
+              Forgot?
+            </Link>
           </div>
-          <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5" />
+          <Input
+            id="password"
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="mt-1.5"
+          />
         </div>
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? "Signing in..." : "Sign in"}
