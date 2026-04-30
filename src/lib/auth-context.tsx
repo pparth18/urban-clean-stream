@@ -135,14 +135,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    normalizeStoredSessionOnce();
+
     // Set up listener FIRST
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession);
-      setUser(newSession?.user ?? null);
-      if (newSession?.user) {
+      const stableSession = persistNormalizedSession(newSession);
+      setSession(stableSession);
+      setUser(stableSession?.user ?? null);
+      if (stableSession?.user) {
         // Defer to avoid deadlocks
         setTimeout(() => {
-          void loadProfile(newSession.user.id);
+          void loadProfile(stableSession.user.id);
         }, 0);
       } else {
         setProfile(null);
@@ -151,10 +154,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Then check existing
     supabase.auth.getSession().then(async ({ data: { session: existingSession } }) => {
-      setSession(existingSession);
-      setUser(existingSession?.user ?? null);
-      if (existingSession?.user) {
-        await loadProfile(existingSession.user.id);
+      const stableSession = persistNormalizedSession(existingSession);
+      setSession(stableSession);
+      setUser(stableSession?.user ?? null);
+      if (stableSession?.user) {
+        await loadProfile(stableSession.user.id);
       }
       setLoading(false);
     });
