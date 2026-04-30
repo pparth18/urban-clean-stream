@@ -27,6 +27,76 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+const SESSION_EXPIRY_MARGIN_SECONDS = 120;
+const SESSION_ADJUSTED_KEY = "__cleancity_expiry_adjusted_at";
+
+function authStorageKeys() {
+  if (typeof window === "undefined") return [];
+  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+  const preferred = projectId ? [`sb-${projectId}-auth-token`] : [];
+  const discovered = Object.keys(window.localStorage).filter(
+    (key) => key.startsWith("sb-") && key.endsWith("-auth-token"),
+  );
+  return Array.from(new Set([...preferred, ...discovered]));
+}
+
+function withStableExpiry(session: Session | null): Session | null {
+  if (!session) return null;
+  const now = Math.floor(Date.now() / 1000);
+  const expiresIn = typeof session.expires_in === "number" && session.expires_in > 0 ? session.expires_in : 3600;
+  if (session.expires_at && session.expires_at - now > SESSION_EXPIRY_MARGIN_SECONDS) {
+    return session;
+  }
+
+  return {
+    ...session,
+    expires_at: now + expiresIn,
+    [SESSION_ADJUSTED_KEY]: new Date().toISOString(),
+  } as Session;
+}
+
+export function persistNormalizedSession(session: Session | null) {
+  const normalized = withStableExpiry(session);
+  if (typeof window === "undefined" || !normalized) return normalized;
+
+  for (const key of authStorageKeys()) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      const stored = raw ? JSON.parse(raw) : {};
+      if (!raw || stored?.access_token === session?.access_token) {
+        window.localStorage.setItem(
+          key,
+          JSON.stringify({
+            ...stored,
+            ...normalized,
+          }),
+        );
+      }
+    } catch {
+      // Ignore malformed storage and let the auth client recover naturally.
+    }
+  }
+
+  return normalized;
+}
+
+function normalizeStoredSessionOnce() {
+  if (typeof window === "undefined") return;
+
+  for (const key of authStorageKeys()) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) continue;
+      const stored = JSON.parse(raw);
+      if (!stored?.access_token || !stored?.refresh_token || stored?.[SESSION_ADJUSTED_KEY]) continue;
+      const normalized = withStableExpiry(stored as Session);
+      if (normalized !== stored) window.localStorage.setItem(key, JSON.stringify(normalized));
+    } catch {
+      // Ignore malformed storage and let the auth client recover naturally.
+    }
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
