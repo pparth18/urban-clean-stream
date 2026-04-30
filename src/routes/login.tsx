@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { persistNormalizedSession } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Sign in — CleanCity AI" }] }),
@@ -27,6 +28,7 @@ function LoginPage() {
       toast.error(error.message);
       return;
     }
+    persistNormalizedSession(data.session);
     // Look up role to redirect
     const uid = data.user?.id;
     if (uid) {
