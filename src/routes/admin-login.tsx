@@ -23,10 +23,19 @@ function AdminLogin() {
     e.preventDefault();
     setLoading(true);
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) { setLoading(false); toast.error(error.message); return; }
+    if (error) {
+      setLoading(false);
+      toast.error(error.message);
+      return;
+    }
     persistNormalizedSession(data.session);
     const uid = data.user?.id;
-    const { data: roleRow } = await supabase.from("user_roles").select("role").eq("user_id", uid!).eq("role", "admin").maybeSingle();
+    const { data: roleRow } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", uid!)
+      .eq("role", "admin")
+      .maybeSingle();
     setLoading(false);
     if (!roleRow) {
       await supabase.auth.signOut();
@@ -41,18 +50,41 @@ function AdminLogin() {
     <AuthCard
       title="Admin portal"
       subtitle="Sign in with your admin credentials."
-      footer={<>Citizen? <Link to="/login" className="text-primary font-medium">Sign in here</Link></>}
+      footer={
+        <>
+          Citizen?{" "}
+          <Link to="/login" className="text-primary font-medium">
+            Sign in here
+          </Link>
+        </>
+      }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5" />
+          <Input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-1.5"
+          />
         </div>
         <div>
           <Label htmlFor="password">Password</Label>
-          <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5" />
+          <Input
+            id="password"
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="mt-1.5"
+          />
         </div>
-        <Button type="submit" className="w-full" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</Button>
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? "Signing in..." : "Sign in"}
+        </Button>
       </form>
     </AuthCard>
   );

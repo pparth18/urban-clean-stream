@@ -43,7 +43,8 @@ function authStorageKeys() {
 function withStableExpiry(session: Session | null): Session | null {
   if (!session) return null;
   const now = Math.floor(Date.now() / 1000);
-  const expiresIn = typeof session.expires_in === "number" && session.expires_in > 0 ? session.expires_in : 3600;
+  const expiresIn =
+    typeof session.expires_in === "number" && session.expires_in > 0 ? session.expires_in : 3600;
   if (session.expires_at && session.expires_at - now > SESSION_EXPIRY_MARGIN_SECONDS) {
     return session;
   }
@@ -88,7 +89,8 @@ function normalizeStoredSessionOnce() {
       const raw = window.localStorage.getItem(key);
       if (!raw) continue;
       const stored = JSON.parse(raw);
-      if (!stored?.access_token || !stored?.refresh_token || stored?.[SESSION_ADJUSTED_KEY]) continue;
+      if (!stored?.access_token || !stored?.refresh_token || stored?.[SESSION_ADJUSTED_KEY])
+        continue;
       const normalized = withStableExpiry(stored as Session);
       if (normalized !== stored) window.localStorage.setItem(key, JSON.stringify(normalized));
     } catch {
