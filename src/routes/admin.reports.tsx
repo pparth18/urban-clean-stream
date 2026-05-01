@@ -1,15 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { RequireAuth } from "@/lib/guards";
+import { useAuth } from "@/lib/auth-context";
 import { AppShell } from "@/components/app/AppShell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { RefreshCw, MapPin, Search } from "lucide-react";
+import { RefreshCw, MapPin, Search, CheckCircle2, Star, Upload, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/reports")({
   head: () => ({ meta: [{ title: "Reports — CleanCity AI" }] }),
@@ -33,6 +37,9 @@ interface ReportRow {
   lng: number;
   created_at: string;
   assigned_crew: string | null;
+  resolution_photo_url: string | null;
+  rating: number | null;
+  resolved_at: string | null;
   reporter_name?: string | null;
   reporter_email?: string | null;
 }
@@ -44,20 +51,27 @@ const STATUS_VARIANTS: Record<string, string> = {
   in_progress: "bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-500/30",
   resolved: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30",
 };
+const PRIORITY_VARIANTS: Record<string, string> = {
+  low: "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30",
+  medium: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+  high: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30",
+};
 
 function AdminReportsPage() {
+  const { user } = useAuth();
   const [reports, setReports] = useState<ReportRow[]>([]);
   const [crews, setCrews] = useState<Crew[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
+  const [resolving, setResolving] = useState<ReportRow | null>(null);
 
   const load = async () => {
     setLoading(true);
     const [r, c] = await Promise.all([
       supabase
         .from("waste_reports")
-        .select("id,user_id,photo_url,waste_type,status,priority,address,description,lat,lng,created_at,assigned_crew,profiles:user_id(name,email)")
+        .select("id,user_id,photo_url,waste_type,status,priority,address,description,lat,lng,created_at,assigned_crew,resolution_photo_url,rating,resolved_at,profiles:user_id(name,email)")
         .order("created_at", { ascending: false })
         .limit(200),
       supabase.from("crews").select("id,name,zone").order("name"),
@@ -85,10 +99,16 @@ function AdminReportsPage() {
 
   const updateStatus = async (id: string, status: string) => {
     const patch: any = { status };
-    if (status === "resolved") patch.resolved_at = new Date().toISOString();
     const { error } = await supabase.from("waste_reports").update(patch).eq("id", id);
     if (error) return toast.error(error.message);
     toast.success(`Marked ${status.replace("_", " ")}`);
+    void load();
+  };
+
+  const updatePriority = async (id: string, priority: string) => {
+    const { error } = await supabase.from("waste_reports").update({ priority }).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success(`Priority set to ${priority}`);
     void load();
   };
 
@@ -166,16 +186,29 @@ function AdminReportsPage() {
             <Card key={r.id} className="overflow-hidden">
               <CardContent className="p-0">
                 <div className="flex flex-col sm:flex-row gap-4">
-                  <a href={r.photo_url} target="_blank" rel="noreferrer" className="shrink-0 sm:w-40 h-40 bg-muted">
-                    <img src={r.photo_url} alt={r.waste_type} className="w-full h-full object-cover" />
-                  </a>
+                  <div className="shrink-0 sm:w-48 grid grid-cols-2 sm:grid-cols-1 gap-1 bg-muted">
+                    <a href={r.photo_url} target="_blank" rel="noreferrer" className="block aspect-square sm:aspect-video bg-background">
+                      <img src={r.photo_url} alt={r.waste_type} className="w-full h-full object-cover" />
+                    </a>
+                    {r.resolution_photo_url && (
+                      <a href={r.resolution_photo_url} target="_blank" rel="noreferrer" className="block aspect-square sm:aspect-video bg-background relative">
+                        <img src={r.resolution_photo_url} alt="After" className="w-full h-full object-cover" />
+                        <span className="absolute bottom-1 left-1 text-[10px] bg-green-600 text-white px-1.5 py-0.5 rounded">After</span>
+                      </a>
+                    )}
+                  </div>
                   <div className="flex-1 p-4 space-y-3 min-w-0">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-semibold capitalize">{r.waste_type}</span>
                           <Badge variant="outline" className={STATUS_VARIANTS[r.status] ?? ""}>{r.status.replace("_", " ")}</Badge>
-                          <Badge variant="secondary" className="capitalize">{r.priority}</Badge>
+                          <Badge variant="outline" className={PRIORITY_VARIANTS[r.priority] ?? ""}>{r.priority}</Badge>
+                          {r.rating != null && (
+                            <span className="inline-flex items-center gap-0.5 text-xs text-amber-600">
+                              <Star className="h-3.5 w-3.5 fill-amber-500 stroke-amber-500" />{r.rating}/5
+                            </span>
+                          )}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1 truncate">
                           {r.reporter_name ?? "Citizen"} · {r.reporter_email ?? "—"} · {new Date(r.created_at).toLocaleString()}
@@ -200,6 +233,14 @@ function AdminReportsPage() {
                           ))}
                         </SelectContent>
                       </Select>
+                      <Select value={r.priority} onValueChange={(v) => updatePriority(r.id, v)}>
+                        <SelectTrigger className="w-[130px] h-8 text-xs"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="low">Low priority</SelectItem>
+                          <SelectItem value="medium">Medium priority</SelectItem>
+                          <SelectItem value="high">High priority</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <Select value={r.status} onValueChange={(v) => updateStatus(r.id, v)}>
                         <SelectTrigger className="w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -209,6 +250,10 @@ function AdminReportsPage() {
                           <SelectItem value="resolved">Resolved</SelectItem>
                         </SelectContent>
                       </Select>
+                      <Button size="sm" variant={r.status === "resolved" ? "outline" : "default"} className="h-8 text-xs" onClick={() => setResolving(r)}>
+                        <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
+                        {r.status === "resolved" ? "Edit resolution" : "Resolve"}
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -217,6 +262,159 @@ function AdminReportsPage() {
           ))}
         </div>
       )}
+
+      <ResolveDialog
+        report={resolving}
+        userId={user?.id ?? null}
+        onClose={() => setResolving(null)}
+        onSaved={() => { setResolving(null); void load(); }}
+      />
     </AppShell>
+  );
+}
+
+function ResolveDialog({
+  report, userId, onClose, onSaved,
+}: { report: ReportRow | null; userId: string | null; onClose: () => void; onSaved: () => void }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [existingUrl, setExistingUrl] = useState<string | null>(null);
+  const [rating, setRating] = useState<number>(5);
+  const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!report) return;
+    setFile(null);
+    if (preview) URL.revokeObjectURL(preview);
+    setPreview(null);
+    setExistingUrl(report.resolution_photo_url);
+    setRating(report.rating ?? 5);
+    setNotes("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [report?.id]);
+
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  const onPick = (f: File) => {
+    if (!f.type.startsWith("image/")) return toast.error("Choose an image");
+    if (f.size > 8 * 1024 * 1024) return toast.error("Image must be under 8 MB");
+    if (preview) URL.revokeObjectURL(preview);
+    setFile(f);
+    setPreview(URL.createObjectURL(f));
+  };
+
+  const save = async () => {
+    if (!report || !userId) return;
+    setSaving(true);
+    try {
+      let url = existingUrl;
+      if (file) {
+        const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = `${userId}/resolutions/${report.id}-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("waste-photos")
+          .upload(path, file, { upsert: false, contentType: file.type });
+        if (upErr) throw upErr;
+        url = supabase.storage.from("waste-photos").getPublicUrl(path).data.publicUrl;
+      }
+      const patch: any = {
+        status: "resolved",
+        resolved_at: new Date().toISOString(),
+        rating,
+        resolution_photo_url: url,
+      };
+      if (notes.trim()) {
+        patch.description = (report.description ? report.description + "\n\n" : "") + `[Resolution] ${notes.trim()}`;
+      }
+      const { error } = await supabase.from("waste_reports").update(patch).eq("id", report.id);
+      if (error) throw error;
+      toast.success("Report resolved");
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to save");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open={!!report} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Resolve report</DialogTitle>
+          <DialogDescription>Upload an after photo and rate the cleanup quality.</DialogDescription>
+        </DialogHeader>
+
+        {report && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label className="text-xs text-muted-foreground">Before</Label>
+                <div className="aspect-video mt-1 rounded-md overflow-hidden border bg-muted">
+                  <img src={report.photo_url} alt="Before" className="w-full h-full object-cover" />
+                </div>
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground">After</Label>
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="aspect-video mt-1 rounded-md overflow-hidden border-2 border-dashed bg-muted/40 w-full flex items-center justify-center text-xs text-muted-foreground hover:border-primary/50 transition"
+                >
+                  {preview ? (
+                    <img src={preview} alt="After preview" className="w-full h-full object-cover" />
+                  ) : existingUrl ? (
+                    <img src={existingUrl} alt="Existing after" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="flex flex-col items-center gap-1"><Upload className="h-4 w-4" />Tap to upload</span>
+                  )}
+                </button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); e.target.value = ""; }}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Resolution rating</Label>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setRating(n)}
+                    className="p-1 hover:scale-110 transition"
+                    aria-label={`Rate ${n}`}
+                  >
+                    <Star className={`h-6 w-6 ${n <= rating ? "fill-amber-500 stroke-amber-500" : "stroke-muted-foreground"}`} />
+                  </button>
+                ))}
+                <span className="ml-2 text-sm text-muted-foreground">{rating}/5</span>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Notes (optional)</Label>
+              <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What was done?" maxLength={500} />
+            </div>
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button onClick={save} disabled={saving}>
+            {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            Save resolution
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
