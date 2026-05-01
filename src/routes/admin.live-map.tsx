@@ -1,10 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { RequireAuth } from "@/lib/guards";
 import { AppShell } from "@/components/app/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,14 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { RefreshCw, Truck, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-
-// @ts-expect-error patch leaflet default icons
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-});
 
 export const Route = createFileRoute("/admin/live-map")({
   head: () => ({ meta: [{ title: "Live map — CleanCity AI" }] }),
@@ -57,7 +44,7 @@ const STATUS_COLOR: Record<string, string> = {
   resolved: "#22c55e",
 };
 
-function reportIcon(status: string) {
+function reportIcon(L: any, status: string) {
   const color = STATUS_COLOR[status] ?? "#64748b";
   return L.divIcon({
     className: "",
@@ -66,7 +53,7 @@ function reportIcon(status: string) {
     iconAnchor: [7, 7],
   });
 }
-function crewIcon() {
+function crewIcon(L: any) {
   return L.divIcon({
     className: "",
     html: `<div style="background:#0ea5e9;color:white;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;border:2px solid white;box-shadow:0 0 0 1px rgba(0,0,0,.25);font-size:13px">🚛</div>`,
@@ -77,11 +64,13 @@ function crewIcon() {
 
 function LiveMapPage() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const layerRef = useRef<L.LayerGroup | null>(null);
+  const mapRef = useRef<any>(null);
+  const layerRef = useRef<any>(null);
+  const leafletRef = useRef<any>(null);
   const [reports, setReports] = useState<ReportPoint[]>([]);
   const [crews, setCrews] = useState<CrewPoint[]>([]);
   const [loading, setLoading] = useState(true);
+  const [leafletReady, setLeafletReady] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -124,27 +113,51 @@ function LiveMapPage() {
 
   // init map
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-    const map = L.map(containerRef.current).setView([20.5937, 78.9629], 5);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap",
-      maxZoom: 19,
-    }).addTo(map);
-    mapRef.current = map;
-    layerRef.current = L.layerGroup().addTo(map);
+    if (typeof window === "undefined") return;
+    let cancelled = false;
+    (async () => {
+      const [{ default: L }, icon2x, icon, shadow] = await Promise.all([
+        import("leaflet"),
+        import("leaflet/dist/images/marker-icon-2x.png"),
+        import("leaflet/dist/images/marker-icon.png"),
+        import("leaflet/dist/images/marker-shadow.png"),
+      ]);
+      await import("leaflet/dist/leaflet.css");
+      if (cancelled || !containerRef.current || mapRef.current) return;
+      // @ts-expect-error patch leaflet default icons
+      delete L.Icon.Default.prototype._getIconUrl;
+      L.Icon.Default.mergeOptions({
+        iconRetinaUrl: (icon2x as any).default ?? icon2x,
+        iconUrl: (icon as any).default ?? icon,
+        shadowUrl: (shadow as any).default ?? shadow,
+      });
+      const map = L.map(containerRef.current).setView([20.5937, 78.9629], 5);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap",
+        maxZoom: 19,
+      }).addTo(map);
+      leafletRef.current = L;
+      mapRef.current = map;
+      layerRef.current = L.layerGroup().addTo(map);
+      setLeafletReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // render markers
   useEffect(() => {
+    const L = leafletRef.current;
     const map = mapRef.current;
     const layer = layerRef.current;
-    if (!map || !layer) return;
+    if (!L || !map || !layer) return;
     layer.clearLayers();
-    const bounds: L.LatLngTuple[] = [];
+    const bounds: [number, number][] = [];
 
     reports.forEach((r) => {
       if (typeof r.lat !== "number" || typeof r.lng !== "number") return;
-      const m = L.marker([r.lat, r.lng], { icon: reportIcon(r.status) }).bindPopup(
+      const m = L.marker([r.lat, r.lng], { icon: reportIcon(L, r.status) }).bindPopup(
         `<div style="min-width:180px"><b>${r.waste_type}</b><br/>` +
           `Status: ${r.status}<br/>Priority: ${r.priority}<br/>` +
           `${r.address ?? ""}</div>`,
@@ -155,7 +168,7 @@ function LiveMapPage() {
 
     crews.forEach((c) => {
       if (c.current_lat == null || c.current_lng == null) return;
-      const m = L.marker([c.current_lat, c.current_lng], { icon: crewIcon() }).bindPopup(
+      const m = L.marker([c.current_lat, c.current_lng], { icon: crewIcon(L) }).bindPopup(
         `<div><b>${c.name}</b><br/>Zone: ${c.zone ?? "—"}<br/>` +
           `Last seen: ${c.last_seen ? new Date(c.last_seen).toLocaleString() : "never"}</div>`,
       );
@@ -168,7 +181,7 @@ function LiveMapPage() {
         map.fitBounds(L.latLngBounds(bounds).pad(0.2), { maxZoom: 14 });
       } catch {}
     }
-  }, [reports, crews]);
+  }, [reports, crews, leafletReady]);
 
   const counts = useMemo(() => {
     const out: Record<string, number> = { pending: 0, assigned: 0, in_progress: 0 };
