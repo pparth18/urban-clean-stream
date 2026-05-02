@@ -348,7 +348,51 @@ function AdminReportsPage() {
         <Card><CardContent className="p-10 text-center space-y-3">
           <Filter className="h-10 w-10 mx-auto text-muted-foreground" />
           <p className="font-medium">No reports match your filters</p>
-          <p className="text-sm text-muted-foreground">Try adjusting status, priority, waste type, or date range.</p>
+          <p className="text-sm text-muted-foreground">
+            Watching {reports.length} report{reports.length === 1 ? "" : "s"} in real time —
+            results update the moment a matching report arrives.
+          </p>
+          {filtersActive && (
+            <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+              {search.trim() && (
+                <Badge variant="outline" className="gap-1">
+                  Search: “{search.trim()}”
+                  <button onClick={() => setSearch("")} aria-label="Clear search"><X className="h-3 w-3" /></button>
+                </Badge>
+              )}
+              {statusFilter !== "all" && (
+                <Badge variant="outline" className="gap-1 capitalize">
+                  Status: {statusFilter.replace("_", " ")}
+                  <button onClick={() => setStatusFilter("all")} aria-label="Clear status"><X className="h-3 w-3" /></button>
+                </Badge>
+              )}
+              {priorityFilter !== "all" && (
+                <Badge variant="outline" className="gap-1 capitalize">
+                  Priority: {priorityFilter}
+                  <button onClick={() => setPriorityFilter("all")} aria-label="Clear priority"><X className="h-3 w-3" /></button>
+                </Badge>
+              )}
+              {wasteTypeFilter !== "all" && (
+                <Badge variant="outline" className="gap-1 capitalize">
+                  Type: {wasteTypeFilter}
+                  <button onClick={() => setWasteTypeFilter("all")} aria-label="Clear type"><X className="h-3 w-3" /></button>
+                </Badge>
+              )}
+              {(dateFrom || dateTo) && (
+                <Badge variant="outline" className="gap-1">
+                  Date: {dateFrom ? format(dateFrom, "MMM d") : "…"} – {dateTo ? format(dateTo, "MMM d") : "…"}
+                  <button onClick={() => { setDateFrom(undefined); setDateTo(undefined); }} aria-label="Clear date"><X className="h-3 w-3" /></button>
+                </Badge>
+              )}
+            </div>
+          )}
+          <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground pt-1">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
+            </span>
+            Live · last checked {format(now, "p")}
+          </div>
           <Button variant="outline" size="sm" onClick={clearFilters}>Reset filters</Button>
         </CardContent></Card>
       ) : (
