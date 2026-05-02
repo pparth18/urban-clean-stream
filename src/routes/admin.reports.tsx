@@ -170,7 +170,7 @@ function AdminReportsPage() {
   };
   const assignCrew = async (id: string, crewId: string) => {
     const value = crewId === "none" ? null : crewId;
-    const patch: Record<string, unknown> = { assigned_crew: value };
+    const patch: { assigned_crew: string | null; status?: Status } = { assigned_crew: value };
     if (value) patch.status = "assigned";
     const { error } = await supabase.from("waste_reports").update(patch).eq("id", id);
     if (error) return toast.error(error.message);
