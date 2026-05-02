@@ -201,6 +201,50 @@ export type Database = {
         }
         Relationships: []
       }
+      report_audit_log: {
+        Row: {
+          actor_email: string | null
+          actor_id: string | null
+          actor_name: string | null
+          created_at: string
+          field: string
+          id: string
+          new_value: string | null
+          old_value: string | null
+          report_id: string
+        }
+        Insert: {
+          actor_email?: string | null
+          actor_id?: string | null
+          actor_name?: string | null
+          created_at?: string
+          field: string
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          report_id: string
+        }
+        Update: {
+          actor_email?: string | null
+          actor_id?: string | null
+          actor_name?: string | null
+          created_at?: string
+          field?: string
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          report_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_audit_log_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "waste_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -234,9 +278,11 @@ export type Database = {
           lat: number
           lng: number
           photo_url: string
+          photos: string[]
           priority: Database["public"]["Enums"]["report_priority"]
           rating: number | null
           resolution_photo_url: string | null
+          resolution_photos: string[]
           resolved_at: string | null
           sla_deadline: string | null
           status: Database["public"]["Enums"]["report_status"]
@@ -255,9 +301,11 @@ export type Database = {
           lat: number
           lng: number
           photo_url: string
+          photos?: string[]
           priority?: Database["public"]["Enums"]["report_priority"]
           rating?: number | null
           resolution_photo_url?: string | null
+          resolution_photos?: string[]
           resolved_at?: string | null
           sla_deadline?: string | null
           status?: Database["public"]["Enums"]["report_status"]
@@ -276,9 +324,11 @@ export type Database = {
           lat?: number
           lng?: number
           photo_url?: string
+          photos?: string[]
           priority?: Database["public"]["Enums"]["report_priority"]
           rating?: number | null
           resolution_photo_url?: string | null
+          resolution_photos?: string[]
           resolved_at?: string | null
           sla_deadline?: string | null
           status?: Database["public"]["Enums"]["report_status"]
