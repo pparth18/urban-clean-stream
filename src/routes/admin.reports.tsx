@@ -654,7 +654,14 @@ function ResolveDialog({
         uploaded.push(supabase.storage.from("waste-photos").getPublicUrl(path).data.publicUrl);
       }
       const finalAfter = [...afterPhotos, ...uploaded];
-      const patch: Record<string, unknown> = {
+      const patch: {
+        status: "resolved";
+        resolved_at: string;
+        rating: number;
+        resolution_photos: string[];
+        resolution_photo_url: string | null;
+        description?: string;
+      } = {
         status: "resolved",
         resolved_at: new Date().toISOString(),
         rating,
