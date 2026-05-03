@@ -35,16 +35,29 @@ function Schedule() {
   const [loading, setLoading] = useState(true);
   const [zone, setZone] = useState<string>("");
 
+  const reload = async () => {
+    const { data } = await supabase.from("pickup_schedule").select("*").order("day_of_week");
+    setRows((data ?? []) as Row[]);
+  };
+
   useEffect(() => {
     void (async () => {
-      const { data } = await supabase.from("pickup_schedule").select("*").order("day_of_week");
-      const list = (data ?? []) as Row[];
-      setRows(list);
-      const initial = profile?.zone && list.some(r => r.zone === profile.zone) ? profile.zone : (list[0]?.zone ?? "");
-      setZone(initial);
+      await reload();
       setLoading(false);
     })();
-  }, [profile?.zone]);
+    const ch = supabase
+      .channel("pickup-schedule-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "pickup_schedule" }, () => void reload())
+      .subscribe();
+    return () => { void supabase.removeChannel(ch); };
+  }, []);
+
+  // Pick a sensible default zone once data is loaded
+  useEffect(() => {
+    if (zone || !rows.length) return;
+    const initial = profile?.zone && rows.some(r => r.zone === profile.zone) ? profile.zone : rows[0].zone;
+    setZone(initial);
+  }, [rows, profile?.zone, zone]);
 
   const zones = useMemo(() => Array.from(new Set(rows.map(r => r.zone))).sort(), [rows]);
   const filtered = useMemo(() => rows.filter(r => r.zone === zone), [rows, zone]);
