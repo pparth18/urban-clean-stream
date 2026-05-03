@@ -125,19 +125,28 @@ function AdminReportsPage() {
     const [r, c] = await Promise.all([
       supabase
         .from("waste_reports")
-        .select("id,user_id,photo_url,photos,resolution_photos,waste_type,status,priority,address,description,lat,lng,created_at,assigned_crew,resolution_photo_url,rating,resolved_at,sla_deadline,profiles:user_id(name,email)")
+        .select("id,user_id,photo_url,photos,resolution_photos,waste_type,status,priority,address,description,lat,lng,created_at,assigned_crew,resolution_photo_url,rating,resolved_at,sla_deadline")
         .order("created_at", { ascending: false })
         .limit(500),
       supabase.from("crews").select("id,name,zone").order("name"),
     ]);
     if (r.error) toast.error(r.error.message);
     if (c.error) toast.error(c.error.message);
+    const userIds = Array.from(new Set((r.data ?? []).map((row: any) => row.user_id).filter(Boolean)));
+    let profileMap = new Map<string, { name: string | null; email: string | null }>();
+    if (userIds.length) {
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("id,name,email")
+        .in("id", userIds);
+      (profs ?? []).forEach((p: any) => profileMap.set(p.id, { name: p.name, email: p.email }));
+    }
     const rows = (r.data ?? []).map((row: any) => ({
       ...row,
       photos: row.photos ?? [],
       resolution_photos: row.resolution_photos ?? [],
-      reporter_name: row.profiles?.name ?? null,
-      reporter_email: row.profiles?.email ?? null,
+      reporter_name: profileMap.get(row.user_id)?.name ?? null,
+      reporter_email: profileMap.get(row.user_id)?.email ?? null,
     }));
     setReports(rows as ReportRow[]);
     setCrews((c.data ?? []) as Crew[]);
