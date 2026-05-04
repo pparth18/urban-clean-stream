@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/schedule")({
   head: () => ({ meta: [{ title: "Pickup schedule — CleanCity AI" }] }),
@@ -47,7 +48,10 @@ function Schedule() {
     })();
     const ch = supabase
       .channel("pickup-schedule-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "pickup_schedule" }, () => void reload())
+      .on("postgres_changes", { event: "*", schema: "public", table: "pickup_schedule" }, async () => {
+        await reload();
+        toast("Pickup schedule updated", { description: "Latest collection days loaded." });
+      })
       .subscribe();
     return () => { void supabase.removeChannel(ch); };
   }, []);
