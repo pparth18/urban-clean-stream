@@ -1,0 +1,14 @@
+{
+  "name": "CleanCity AI",
+  "short_name": "CleanCity",
+  "description": "Report waste, track pickups, and earn eco-points.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F0",
+  "theme_color": "#2E7D4F",
+  "icons": [
+    { "src": "/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
