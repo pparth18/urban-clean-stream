@@ -42,12 +42,19 @@ export const Route = createRootRoute({
       { name: "twitter:description", content: "Report waste, track pickups, and earn eco-points. CleanCity AI connects citizens, admins, and crews in real time." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/24ee55c5-718f-47a9-98b6-bc0ca75fc507/id-preview-13fdaeb0--a7bf5314-76ce-4c64-a86f-be6fb91bbd37.lovable.app-1777534346371.png" },
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/24ee55c5-718f-47a9-98b6-bc0ca75fc507/id-preview-13fdaeb0--a7bf5314-76ce-4c64-a86f-be6fb91bbd37.lovable.app-1777534346371.png" },
+      { name: "theme-color", content: "#2E7D4F" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "CleanCity" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/app-icon.png" },
+      { rel: "icon", type: "image/png", href: "/app-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
