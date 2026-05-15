@@ -12,7 +12,14 @@ import { Calendar } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/schedule")({
-  head: () => ({ meta: [{ title: "Pickup schedule — CleanCity AI" }] }),
+  head: () => ({
+    meta: [
+      { title: "Pickup schedule — CleanCity AI" },
+      { name: "description", content: "Your local waste pickup days and recycling schedule, updated in real time." },
+      { property: "og:title", content: "Pickup schedule — CleanCity AI" },
+      { property: "og:description", content: "Local pickup days and recycling schedule for your zone." },
+    ],
+  }),
   component: () => (
     <RequireAuth>
       <RoleAwareShell title="Pickup schedule" description="Local waste collection days for your zone.">
