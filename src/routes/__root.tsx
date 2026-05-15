@@ -62,6 +62,35 @@ export const Route = createRootRoute({
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap",
       },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              name: "CleanCity AI",
+              url: "https://urban-clean-stream.lovable.app",
+              logo: "https://urban-clean-stream.lovable.app/app-icon.png",
+            },
+            {
+              "@type": "WebSite",
+              name: "CleanCity AI",
+              url: "https://urban-clean-stream.lovable.app",
+            },
+            {
+              "@type": "Service",
+              name: "CleanCity AI Smart Waste Management",
+              serviceType: "Waste reporting and dispatch",
+              provider: { "@type": "Organization", name: "CleanCity AI" },
+              areaServed: "Worldwide",
+              description: "AI-powered waste reporting, classification, and crew dispatch for cleaner cities.",
+            },
+          ],
+        }),
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,

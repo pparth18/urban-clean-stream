@@ -1,0 +1,16 @@
+# CleanCity AI
+
+> AI-powered smart waste management. Citizens snap photos of waste, AI classifies and locates it, and crews are dispatched in real time. Citizens earn eco-points for cleaner cities.
+
+## Pages
+
+- [Home](/): Overview of CleanCity AI — snap, pin, earn.
+- [About](/about): How CleanCity AI connects citizens, admins, and crews.
+- [Eco tips](/eco-tips): Sustainable habits for everyday life.
+- [Leaderboard](/leaderboard): Top eco-citizens in your city.
+- [Pickup schedule](/schedule): Local waste pickup days and recycling schedule.
+
+## Optional
+
+- [Sign in](/login): Citizen account sign-in.
+- [Create account](/register): Join CleanCity AI.

@@ -25,7 +25,14 @@ const WASTE_TYPES = [
 const PRIORITIES = ["low", "medium", "high"] as const;
 
 export const Route = createFileRoute("/report")({
-  head: () => ({ meta: [{ title: "Report waste — CleanCity AI" }] }),
+  head: () => ({
+    meta: [
+      { title: "Report waste — CleanCity AI" },
+      { name: "description", content: "Snap a photo, pin the location, and let AI classify the waste. CleanCity routes it to the right crew instantly." },
+      { property: "og:title", content: "Report waste — CleanCity AI" },
+      { property: "og:description", content: "Snap, pin, and dispatch — report waste in seconds." },
+    ],
+  }),
   component: () => (
     <RequireAuth role="citizen">
       <ReportPage />

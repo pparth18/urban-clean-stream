@@ -12,7 +12,14 @@ import { Trophy, Medal } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/leaderboard")({
-  head: () => ({ meta: [{ title: "Leaderboard — CleanCity AI" }] }),
+  head: () => ({
+    meta: [
+      { title: "Leaderboard — CleanCity AI" },
+      { name: "description", content: "See the top eco-citizens in your city. Climb the CleanCity AI ranks by reporting waste and earning eco-points." },
+      { property: "og:title", content: "Leaderboard — CleanCity AI" },
+      { property: "og:description", content: "Top eco-citizens ranked by reports and eco-points in your city." },
+    ],
+  }),
   component: () => (
     <RequireAuth>
       <RoleAwareShell title="Leaderboard" description="Top eco-citizens in your city.">

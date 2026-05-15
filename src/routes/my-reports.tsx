@@ -12,7 +12,14 @@ import { Inbox, MapPin, Camera, RefreshCw } from "lucide-react";
 import { format } from "date-fns";
 
 export const Route = createFileRoute("/my-reports")({
-  head: () => ({ meta: [{ title: "My reports — CleanCity AI" }] }),
+  head: () => ({
+    meta: [
+      { title: "My reports — CleanCity AI" },
+      { name: "description", content: "Track the status of waste reports you've submitted and watch them get resolved in real time." },
+      { property: "og:title", content: "My reports — CleanCity AI" },
+      { property: "og:description", content: "Track resolution of your submitted waste reports." },
+    ],
+  }),
   component: () => (
     <RequireAuth>
       <RoleAwareShell title="My reports" description="Track resolution of reports you submitted.">
