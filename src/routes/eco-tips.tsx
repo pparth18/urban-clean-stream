@@ -9,7 +9,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/eco-tips")({
-  head: () => ({ meta: [{ title: "Eco tips — CleanCity AI" }] }),
+  head: () => ({
+    meta: [
+      { title: "Eco tips — CleanCity AI" },
+      { name: "description", content: "Practical, sustainable habits for everyday life — recycling, composting, and reducing waste at home." },
+      { property: "og:title", content: "Eco tips — CleanCity AI" },
+      { property: "og:description", content: "Sustainable everyday habits curated by CleanCity AI." },
+    ],
+  }),
   component: () => (
     <RequireAuth>
       <RoleAwareShell title="Eco tips" description="Sustainable habits for everyday life.">
