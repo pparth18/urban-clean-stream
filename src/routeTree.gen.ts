@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReportRouteImport } from './routes/report'
@@ -32,6 +33,11 @@ import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminCrewRouteImport } from './routes/admin.crew'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ScheduleRoute = ScheduleRouteImport.update({
   id: '/schedule',
   path: '/schedule',
@@ -157,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/report': typeof ReportRoute
   '/reset-password': typeof ResetPasswordRoute
   '/schedule': typeof ScheduleRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/crew': typeof AdminCrewRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -181,6 +188,7 @@ export interface FileRoutesByTo {
   '/report': typeof ReportRoute
   '/reset-password': typeof ResetPasswordRoute
   '/schedule': typeof ScheduleRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/crew': typeof AdminCrewRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -206,6 +214,7 @@ export interface FileRoutesById {
   '/report': typeof ReportRoute
   '/reset-password': typeof ResetPasswordRoute
   '/schedule': typeof ScheduleRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/crew': typeof AdminCrewRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -232,6 +241,7 @@ export interface FileRouteTypes {
     | '/report'
     | '/reset-password'
     | '/schedule'
+    | '/sitemap.xml'
     | '/admin/analytics'
     | '/admin/crew'
     | '/admin/dashboard'
@@ -256,6 +266,7 @@ export interface FileRouteTypes {
     | '/report'
     | '/reset-password'
     | '/schedule'
+    | '/sitemap.xml'
     | '/admin/analytics'
     | '/admin/crew'
     | '/admin/dashboard'
@@ -280,6 +291,7 @@ export interface FileRouteTypes {
     | '/report'
     | '/reset-password'
     | '/schedule'
+    | '/sitemap.xml'
     | '/admin/analytics'
     | '/admin/crew'
     | '/admin/dashboard'
@@ -305,6 +317,7 @@ export interface RootRouteChildren {
   ReportRoute: typeof ReportRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ScheduleRoute: typeof ScheduleRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminCrewRoute: typeof AdminCrewRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
@@ -318,6 +331,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/schedule': {
       id: '/schedule'
       path: '/schedule'
@@ -489,6 +509,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReportRoute: ReportRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ScheduleRoute: ScheduleRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminCrewRoute: AdminCrewRoute,
   AdminDashboardRoute: AdminDashboardRoute,
