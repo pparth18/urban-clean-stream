@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /worker/
+Disallow: /dashboard
+Disallow: /my-reports
+Disallow: /report
+Disallow: /login
+Disallow: /register
+Disallow: /admin-login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: https://urban-clean-stream.lovable.app/sitemap.xml
