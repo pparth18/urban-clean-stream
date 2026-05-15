@@ -9,7 +9,14 @@ import { toast } from "sonner";
 import { persistNormalizedSession } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Sign in — CleanCity AI" }] }),
+  head: () => ({
+    meta: [
+      { title: "Sign in — CleanCity AI" },
+      { name: "description", content: "Sign in to your CleanCity AI account to report waste, track pickups, and earn eco-points." },
+      { property: "og:title", content: "Sign in — CleanCity AI" },
+      { property: "og:description", content: "Access your CleanCity AI citizen dashboard." },
+    ],
+  }),
   component: LoginPage,
 });
 
