@@ -348,7 +348,30 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_leaderboard: {
+        Row: {
+          eco_points: number | null
+          id: string | null
+          name: string | null
+          reports_count: number | null
+          zone: string | null
+        }
+        Insert: {
+          eco_points?: number | null
+          id?: string | null
+          name?: string | null
+          reports_count?: number | null
+          zone?: string | null
+        }
+        Update: {
+          eco_points?: number | null
+          id?: string | null
+          name?: string | null
+          reports_count?: number | null
+          zone?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
