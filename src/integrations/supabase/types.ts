@@ -348,32 +348,19 @@ export type Database = {
       }
     }
     Views: {
-      public_leaderboard: {
-        Row: {
-          eco_points: number | null
-          id: string | null
-          name: string | null
-          reports_count: number | null
-          zone: string | null
-        }
-        Insert: {
-          eco_points?: number | null
-          id?: string | null
-          name?: string | null
-          reports_count?: number | null
-          zone?: string | null
-        }
-        Update: {
-          eco_points?: number | null
-          id?: string | null
-          name?: string | null
-          reports_count?: number | null
-          zone?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
+      get_leaderboard: {
+        Args: { _limit?: number }
+        Returns: {
+          eco_points: number
+          id: string
+          name: string
+          reports_count: number
+          zone: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
