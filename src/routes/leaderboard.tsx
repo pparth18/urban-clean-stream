@@ -38,11 +38,7 @@ function Leaderboard() {
 
   useEffect(() => {
     void (async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("id,name,eco_points,reports_count,zone")
-        .order("eco_points", { ascending: false })
-        .limit(50);
+      const { data } = await supabase.rpc("get_leaderboard", { _limit: 50 });
       setRows((data ?? []) as Row[]);
       setLoading(false);
     })();
