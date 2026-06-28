@@ -20,7 +20,7 @@ import { RequireAuth } from "@/lib/guards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
-import { getAdminAnalytics } from "@/server/analytics";
+import { getAdminAnalytics } from "@/lib/analytics.functions";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app/AppShell";
 

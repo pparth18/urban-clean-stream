@@ -20,7 +20,7 @@ import {
   listUsersWithRoles,
   grantUserRole,
   revokeUserRole,
-} from "@/server/admin-users";
+} from "@/lib/admin-users.functions";
 
 export const Route = createFileRoute("/admin/users")({
   head: () => ({ meta: [{ title: "User roles — CleanCity AI" }] }),

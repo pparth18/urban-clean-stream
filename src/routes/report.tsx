@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
-import { classifyWaste } from "@/server/classify-waste";
+import { classifyWaste } from "@/lib/classify-waste.functions";
 import { toast } from "sonner";
 import { Camera, Loader2, MapPin, Sparkles, Upload } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";

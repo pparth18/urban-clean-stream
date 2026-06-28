@@ -22,7 +22,7 @@ import {
   createCrew,
   assignWorkerToCrew,
   removeWorkerFromCrew,
-} from "@/server/admin-users";
+} from "@/lib/admin-users.functions";
 
 export const Route = createFileRoute("/admin/crew")({
   head: () => ({ meta: [{ title: "Admin crew — CleanCity AI" }] }),
