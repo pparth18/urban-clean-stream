@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const RoleEnum = z.enum(["worker", "admin", "citizen"]);
@@ -32,6 +31,7 @@ export const createWorkerAccount = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Create the auth user (auto-confirmed for staff accounts)
     const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
@@ -86,6 +86,7 @@ export const assignWorkerToCrew = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Remove existing memberships for this user, then insert new one
     await supabaseAdmin.from("crew_members").delete().eq("user_id", data.user_id);
@@ -104,6 +105,7 @@ export const removeWorkerFromCrew = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("crew_members")
       .delete()
@@ -124,6 +126,7 @@ export const createCrew = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("crews")
       .insert({ name: data.name, zone: data.zone ?? null, active: true })
@@ -145,6 +148,7 @@ export const grantUserRole = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Check if already present
     const { data: existing } = await supabaseAdmin
@@ -177,6 +181,7 @@ export const revokeUserRole = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Load the user's current roles
     const { data: roles, error: rolesErr } = await supabaseAdmin
@@ -228,6 +233,7 @@ export const listUsersWithRoles = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const [{ data: profiles, error: pErr }, { data: roleRows, error: rErr }] = await Promise.all([
       supabaseAdmin
