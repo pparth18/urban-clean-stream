@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { persistNormalizedSession } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -35,17 +34,20 @@ function LoginPage() {
       toast.error(error.message);
       return;
     }
-    persistNormalizedSession(data.session);
     // Look up role to redirect
     const uid = data.user?.id;
     if (uid) {
-      const { data: roleRow } = await supabase
+      const { data: roleRows, error: roleError } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", uid)
-        .limit(1)
-        .maybeSingle();
-      const role = roleRow?.role;
+        .eq("user_id", uid);
+      if (roleError) {
+        toast.error("You’re signed in, but your access could not be checked. Try again shortly.");
+        navigate({ to: "/dashboard" });
+        return;
+      }
+      const roles = (roleRows ?? []).map((row) => row.role);
+      const role = ["admin", "worker", "citizen"].find((candidate) => roles.includes(candidate as typeof roleRows[number]["role"]));
       const dest =
         role === "admin"
           ? "/admin/dashboard"

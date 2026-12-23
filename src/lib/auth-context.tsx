@@ -27,76 +27,21 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const SESSION_EXPIRY_MARGIN_SECONDS = 120;
-const SESSION_ADJUSTED_KEY = "__cleancity_expiry_adjusted_at";
-
-function authStorageKeys() {
-  if (typeof window === "undefined") return [];
-  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-  const preferred = projectId ? [`sb-${projectId}-auth-token`] : [];
-  const discovered = Object.keys(window.localStorage).filter(
-    (key) => key.startsWith("sb-") && key.endsWith("-auth-token"),
-  );
-  return Array.from(new Set([...preferred, ...discovered]));
-}
-
-function withStableExpiry(session: Session | null): Session | null {
-  if (!session) return null;
-  const now = Math.floor(Date.now() / 1000);
-  const expiresIn =
-    typeof session.expires_in === "number" && session.expires_in > 0 ? session.expires_in : 3600;
-  if (session.expires_at && session.expires_at - now > SESSION_EXPIRY_MARGIN_SECONDS) {
-    return session;
-  }
-
+function fallbackProfile(user: User): AuthProfile {
+  const metadataName = user.user_metadata["name"];
   return {
-    ...session,
-    expires_at: now + expiresIn,
-    [SESSION_ADJUSTED_KEY]: new Date().toISOString(),
-  } as Session;
-}
-
-export function persistNormalizedSession(session: Session | null) {
-  const normalized = withStableExpiry(session);
-  if (typeof window === "undefined" || !normalized) return normalized;
-
-  for (const key of authStorageKeys()) {
-    try {
-      const raw = window.localStorage.getItem(key);
-      const stored = raw ? JSON.parse(raw) : {};
-      if (!raw || stored?.access_token === session?.access_token) {
-        window.localStorage.setItem(
-          key,
-          JSON.stringify({
-            ...stored,
-            ...normalized,
-          }),
-        );
-      }
-    } catch {
-      // Ignore malformed storage and let the auth client recover naturally.
-    }
-  }
-
-  return normalized;
-}
-
-function normalizeStoredSessionOnce() {
-  if (typeof window === "undefined") return;
-
-  for (const key of authStorageKeys()) {
-    try {
-      const raw = window.localStorage.getItem(key);
-      if (!raw) continue;
-      const stored = JSON.parse(raw);
-      if (!stored?.access_token || !stored?.refresh_token || stored?.[SESSION_ADJUSTED_KEY])
-        continue;
-      const normalized = withStableExpiry(stored as Session);
-      if (normalized !== stored) window.localStorage.setItem(key, JSON.stringify(normalized));
-    } catch {
-      // Ignore malformed storage and let the auth client recover naturally.
-    }
-  }
+    id: user.id,
+    name:
+      typeof metadataName === "string"
+        ? metadataName
+        : (user.email?.split("@")[0] ?? ""),
+    email: user.email ?? "",
+    role: "citizen",
+    eco_points: 0,
+    reports_count: 0,
+    zone: null,
+    avatar_url: null,
+  };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -105,67 +50,80 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<AuthProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadProfile = async (uid: string) => {
+  const loadProfile = async (authUser: User): Promise<AuthProfile> => {
     const [{ data: profileData }, { data: roleRows }] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
-      supabase.from("user_roles").select("role").eq("user_id", uid),
+      supabase.from("profiles").select("*").eq("id", authUser.id).maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", authUser.id),
     ]);
 
     // Pick highest-priority role: admin > worker > citizen
     const roles = (roleRows ?? []).map((r) => r.role as AppRole);
     const priority: AppRole[] = ["admin", "worker", "citizen"];
-    const bestRole = priority.find((p) => roles.includes(p));
+    const bestRole = priority.find((candidate) => roles.includes(candidate));
 
     if (profileData) {
-      setProfile({
+      return {
         ...profileData,
         role: (bestRole as AppRole) ?? (profileData.role as AppRole),
-      } as AuthProfile);
-    } else if (bestRole) {
-      // Fallback minimal profile if profiles row hasn't been created yet
-      setProfile({
-        id: uid,
-        name: "",
-        email: "",
-        role: bestRole,
-        eco_points: 0,
-        reports_count: 0,
-        zone: null,
-        avatar_url: null,
-      });
+      } as AuthProfile;
     }
+
+    // Keep an authenticated user out of a permanent loading state if a legacy
+    // account is missing its profile row. This fallback grants no elevated role.
+    return bestRole ? { ...fallbackProfile(authUser), role: bestRole } : fallbackProfile(authUser);
   };
 
   useEffect(() => {
-    normalizeStoredSessionOnce();
+    let active = true;
+    let authEventVersion = 0;
+    let profileLoadVersion = 0;
 
-    // Set up listener FIRST
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      const stableSession = persistNormalizedSession(newSession);
-      setSession(stableSession);
-      setUser(stableSession?.user ?? null);
-      if (stableSession?.user) {
-        // Defer to avoid deadlocks
-        setTimeout(() => {
-          void loadProfile(stableSession.user.id);
-        }, 0);
-      } else {
-        setProfile(null);
+    const applySession = (nextSession: Session | null) => {
+      const currentLoadVersion = ++profileLoadVersion;
+      const nextUser = nextSession?.user ?? null;
+      setSession(nextSession);
+      setUser(nextUser);
+      setProfile(null);
+
+      if (!nextUser) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      // Supabase auth callbacks must not await other Supabase requests.
+      setTimeout(() => {
+        if (!active || profileLoadVersion !== currentLoadVersion) return;
+        void loadProfile(nextUser)
+          .catch(() => fallbackProfile(nextUser))
+          .then((nextProfile) => {
+            if (!active || profileLoadVersion !== currentLoadVersion) return;
+            setProfile(nextProfile);
+            setLoading(false);
+          });
+      }, 0);
+    };
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      authEventVersion += 1;
+      applySession(nextSession);
+    });
+
+    const initialAuthEventVersion = authEventVersion;
+    void supabase.auth.getSession().then(({ data: { session: existingSession } }) => {
+      if (!active || authEventVersion !== initialAuthEventVersion) return;
+      applySession(existingSession);
+    }).catch(() => {
+      if (active && authEventVersion === initialAuthEventVersion) {
+        setLoading(false);
       }
     });
 
-    // Then check existing
-    supabase.auth.getSession().then(async ({ data: { session: existingSession } }) => {
-      const stableSession = persistNormalizedSession(existingSession);
-      setSession(stableSession);
-      setUser(stableSession?.user ?? null);
-      if (stableSession?.user) {
-        await loadProfile(stableSession.user.id);
-      }
-      setLoading(false);
-    });
-
-    return () => subscription.subscription.unsubscribe();
+    return () => {
+      active = false;
+      profileLoadVersion += 1;
+      subscription.subscription.unsubscribe();
+    };
   }, []);
 
   const signOut = async () => {
@@ -174,7 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const refreshProfile = async () => {
-    if (user) await loadProfile(user.id);
+    if (user) setProfile(await loadProfile(user));
   };
 
   return (

@@ -21,7 +21,7 @@ export function RequireAuth({
       </div>
     );
   }
-  if (!user) return <Navigate to={redirectTo} />;
+  if (!user) return <Navigate to={redirectTo} replace />;
   if (role) {
     const allowed = Array.isArray(role) ? role : [role];
     if (!userRole || !allowed.includes(userRole)) {
@@ -30,7 +30,7 @@ export function RequireAuth({
       if (typeof window !== "undefined" && window.location.pathname === dest) {
         return <>{children}</>;
       }
-      return <Navigate to={dest} />;
+      return <Navigate to={dest} replace />;
     }
   }
   return <>{children}</>;

@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { persistNormalizedSession } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/admin-login")({
   head: () => ({ meta: [{ title: "Admin sign in — CleanCity AI" }] }),
@@ -28,12 +27,16 @@ function AdminLogin() {
       toast.error(error.message);
       return;
     }
-    persistNormalizedSession(data.session);
     const uid = data.user?.id;
+    if (!uid) {
+      setLoading(false);
+      toast.error("We couldn’t verify your account. Please try signing in again.");
+      return;
+    }
     const { data: roleRow } = await supabase
       .from("user_roles")
       .select("role")
-      .eq("user_id", uid!)
+      .eq("user_id", uid)
       .eq("role", "admin")
       .maybeSingle();
     setLoading(false);
